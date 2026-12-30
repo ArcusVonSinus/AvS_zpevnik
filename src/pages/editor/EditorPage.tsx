@@ -1,30 +1,31 @@
-import React, { useEffect, useState } from "react"
+import React, { useState } from "react"
 import { Song, emptySong, lyricsToVerses, versesToLyrics } from "../../resources/model/songHelper"
 import model from "../../resources/model/model"
 import { Song as SongComponent } from "../../components/song"
 import "./EditorPage.scss"
 import NumberInput from "../../components/numberInput/NumberInput"
-import { createSong, modifySong } from "../../resources/api/song"
+import { saveSong, needsPassword } from "../../resources/api/song"
 import { useNavigate, useParams } from "react-router"
 
 
 export default function EditorPage(){
         
-    const [song, setSong] = useState<Song>(emptySong)
-    const mode = model.settings.editorMode
-    const updateSong = (name:string, value: any) => setSong({...song, [name]:value})
-
-
     const { id } = useParams<string>();
-    useEffect(()=>{
-        const song = model.getSongById(id || "")
-        if (song) setSong(song)
-    }, [setSong, id])
+    const initial = id ? model.getSongById(id) : emptySong;
+    if (!initial) return <p>Čekám na načtení písně…</p>;
+    return <Editor key={id || "new"} initial={initial} />;
+}
+
+function Editor({initial}: {initial: Song}) {
+    const [song, setSong] = useState<Song>(initial);
+    const mode = model.settings.editorMode;
+    const updateSong = (name:string, value:any) => setSong(prev => ({...prev, [name]:value}));
 
     const updateVerse = (key: number, name: string, lyrics: string) => {
         let verses = [...song.verses]
         if(lyrics.substring(lyrics.length-4) === "\r\n\r\n"){
             let newName = (verses.slice(0,key+1).map(verse=>parseInt(verse.name)).filter(i=>i).pop()||0)+1+"."
+            verses[key] = {name, lyrics: lyrics.slice(0, -4)}
             verses.splice(key+1,0,{name:newName, lyrics:""})
             setTimeout(()=>document.getElementById("verse-"+(key+1))?.focus(), 50)
         }
@@ -45,30 +46,15 @@ export default function EditorPage(){
         updateSong("verses", lyricsToVerses(lyrics))
     }
 
-    const clear = () => setSong(emptySong)
-
-    const navigate = useNavigate()
-
+    const navigate = useNavigate();
     const submit = () => {
-        if(window.confirm("Do you really want to submit?"))
-        if(!id){
-            createSong(song).then(res => {
-                alert("Song created successfully.")
-                navigate("/editor/"+res.id)
-                clear()
-            }).catch(err => {
-                alert("Error creating song.")
-            })
+        try {
+            const id = saveSong(song);
+            navigate(needsPassword() && navigator.onLine ? "/library" : "/" + id);
+        } catch (error) {
+            alert(error instanceof Error ? error.message : "Uložení selhalo.");
         }
-        else{
-            modifySong(id,song).then(res => {
-                alert("Song updated successfully.")
-            }).catch(err => {
-                alert("Error updating song.")
-            })
-        }
-        
-    }
+    };
 
     return <div id="editor-page">
         <div className={"editor "+mode+"-mode"}>
@@ -88,6 +74,7 @@ export default function EditorPage(){
                         onChange={(name, lyrics)=>updateVerse(key, name, lyrics)}
                         onDelete={key => removeVerse(key)}
                     />)}
+                    <button className="add-verse" onClick={() => updateSong("verses", [...song.verses, {name:(song.verses.length+1)+".", lyrics:""}])}>+ Sloka</button>
                 </div>
                 <div className="lyrics">
                     <textarea 
@@ -96,7 +83,7 @@ export default function EditorPage(){
                     />
                 </div>
                 <div className="submit">
-                <div className="button" onClick={()=>submit()}>{id?"Edit":"Submit"}</div>
+                <button className="button" onClick={submit}>Uložit</button>
                 </div>
         </div>
         <div className="preview">

@@ -1,3 +1,4 @@
+import { FaArrowLeft, FaStar, FaPlus } from "react-icons/fa";
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSwipeable } from "react-swipeable";
@@ -29,16 +30,18 @@ export default function Sidebar({ toggle, open }: props) {
           value={query}
         />
         <span className="clear" onClick={()=>setQuery("")}>×</span>
-        <i className="button fas fa-arrow-left" onClick={() => toggle()}></i>
+        <button className="button" aria-label="Zavřít" onClick={toggle}><FaArrowLeft /></button>
       </div>
 
+      <Link to="/library" className="notA song" onClick={toggle}>Synchronizace</Link>
+      <Link to="/editor" className="notA song" onClick={toggle}><span><FaPlus /> Nová píseň</span></Link>
       {!!model.settings.separateFavorites&& !!model.settings.favorites.length && <>
         <div className="divider">Favorites</div>
-        {model.searchSongs(query).filter(song => model.isFavorite(song.id)).map((song) => <SongLink toggle={()=>toggle()} song={song} editor={editor}/>)}
+        {model.searchSongs(query).filter(song => model.isFavorite(song.id)).map((song) => <SongLink key={song.id} toggle={()=>toggle()} song={song} editor={editor}/>)}
         <div className="divider">All</div>
       </>
       }
-      {model.searchSongs(query).map((song) => <SongLink toggle={()=>toggle()} song={song} editor={editor}/>)}
+      {model.searchSongs(query).map((song) => <SongLink key={song.id} toggle={()=>toggle()} song={song} editor={editor}/>)}
     </div>
   );
 }
@@ -56,7 +59,7 @@ function SongLink({toggle, song, editor}:{toggle:()=>any, song:song, editor:bool
             {song.title} <span className="author">{song.author}</span>
         </div>
         {!!model.settings.showFavorites && !model.settings.separateFavorites && !!model.settings.favorites.includes(song.id) && <div className="favorite">
-                <i className="fas fa-star"></i>
+                <FaStar />
     </div>}
         </div>
     </Link>

@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import "./App.scss";
 import Sidebar from "./components/Sidebar";
 import Toolbar from "./components/Toolbar";
-import NewSongPage from "./pages/NewSong";
+import LibrarySettings from "./pages/settings/sections/Library";
+import { syncSongs, status, pending } from "./resources/api/song";
+import { Link } from "react-router-dom";
 import SongPage from "./pages/SongPage";
 import TestPage from "./pages/TestPage";
 import TexToLyricsPage from "./pages/TexToLyrics";
@@ -19,38 +21,39 @@ function App() {
     model.onRouteChanged();
   }, [location]);
 
-  const navigate = useNavigate()
-
-  const [, foo] = useState({});
-  const forceUpdate = useCallback(()=>foo({}), [])
+  const [, redraw] = useState({});
+  const forceUpdate = useCallback(()=>redraw({}), [])
   useEffect(() => {
-    model.addUpdateCallback(() => forceUpdate());
-    model.setState({navigate: (to: string)=>navigate(to)});
-  },[])
+    const unsubscribe = model.addUpdateCallback(forceUpdate);
+    syncSongs();
+    return unsubscribe;
+  }, [forceUpdate])
 
   const settings = model.settings;
   let className = settings.darkMode ? "dark-theme" : "light-theme"
   className = className + (settings.oledMode && settings.darkMode ? " oled-theme":"")
   className = className + (settings.compactMode ? " compactMode" : "")
 
-  
+
   return (
     <div id="app" className={className}>
       <Sidebar toggle={() => setSidebarOpen(!sidebarOpen)} open={sidebarOpen} />
 
       <div id="main">
         <Routes>
+          <Route path="/library" element={<LibrarySettings />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/editor" element={<EditorPage/>}/>
           <Route path="/editor/:id" element={<EditorPage/>}/>
-          <Route path="/new" element={<NewSongPage />} />
+          <Route path="/new" element={<Navigate replace to="/editor" />} />
           <Route path="/ttl" element={<TexToLyricsPage />} />
           <Route path="/test" element={<TestPage />} />
-          <Route path="/:id" element={<SongPage />} />
-          <Route path="/" element={<Navigate to="/qoy8s97lyguc9nn" />}></Route>
+          <Route path="/:id" element={model.currentSong ? <SongPage /> : <LibrarySettings />} />
+          <Route path="/" element={model.songIDs.length ? <Navigate replace to={"/" + model.songIDs[0]} /> : <LibrarySettings />}></Route>
         </Routes>
       </div>
 
+      {pending().length > 0 && !["/library", "/settings", "/editor"].includes(location.pathname) && !location.pathname.startsWith("/editor/") && <Link className="sync-status" to="/library">{status.message} · Čeká {pending().length}</Link>}
       <Toolbar toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
     </div>
   );

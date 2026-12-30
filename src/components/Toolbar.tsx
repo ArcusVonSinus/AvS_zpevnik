@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import model, { song } from "../resources/model/model";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { FaBars, FaArrowLeft, FaThList, FaAlignJustify, FaPencilAlt, FaCog, FaRandom, FaYoutube, FaStar, FaRegStar, FaExpandArrowsAlt, FaSearchPlus, FaHashtag, FaColumns, FaHeartBroken, FaHeart, FaPlus } from "react-icons/fa";
+import model from "../resources/model/model";
 import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
 
@@ -9,9 +10,9 @@ interface props {
 }
 
 export default function Toolbar({ toggleSidebar }: props) {
-  const [popup, setPopup] = useState("");
+  const [popup, setPopup] = useState<"" | "transpose" | "fontsize">("");
 
-  function togglePopup(id: string) {
+  function togglePopup(id: "transpose" | "fontsize") {
     setPopup(popup === id ? "" : id);
   }
 
@@ -37,143 +38,62 @@ export default function Toolbar({ toggleSidebar }: props) {
 
   const settings = model.settings;
   let song = model.currentSong;
-  const session = model.state?.session?.online
-    ? model.state.session.leader
-      ? "s-lead"
-      : "s-online"
-    : "";
-
-  const inSong = pathname.split("/")[1]?.length === 15;
-  const inEditor = pathname.includes("editor");
-  const editorId  = pathname.split("/")[2]
-  if(inEditor&&editorId) song = model.getSongById(editorId)
+  const inSong = !!song;
+  const inEditor = pathname.startsWith("/editor");
+  const editorId = pathname.split("/")[2];
+  if (inEditor && editorId) song = model.getSongById(editorId);
+  const favoriteId = song?.id;
+  const randomId = model.songIDs[Math.floor(Math.random() * model.songIDs.length)];
 
   return (
-    <div id={"toolbar"} className={session}>
-      <i className="button fas fa-bars" onClick={() => toggleSidebar()}></i>
-      <div className="spacer"></div>
-
-      {inEditor && editorId && (
-        <Link to={"/" + editorId} className="notA button" title="Back to song">
-          <i className="fas fa-arrow-left"></i>
-        </Link>
-      )}
-      {inEditor && (
-        <i
-          className={
-            "button fas " +
-            (settings.editorMode === "verses"
-              ? "fa-th-list"
-              : "fa-align-justify")
-          }
-          title="Editor mode"
-          onClick={() =>
-            model.setSettings({
-              editorMode:
-                settings.editorMode === "verses" ? "lyrics" : "verses",
-            })
-          }
-        ></i>
-      )}
+    <div id="toolbar">
+      <button className="button" title="Písně" onClick={toggleSidebar}><FaBars /></button>
+      {(!inEditor || editorId) && <Link to="/editor" className="notA button" title="Nová píseň"><FaPlus /></Link>}
+      <div className="spacer" />
+      {inEditor && <>
+        <Link to={editorId ? "/" + editorId : "/"} className="notA button" title="Zpět"><FaArrowLeft /></Link>
+        <button className="button" title="Režim editoru" onClick={() =>
+          model.setSettings({ editorMode: settings.editorMode === "verses" ? "lyrics" : "verses" })
+        }>{settings.editorMode === "verses" ? <FaThList /> : <FaAlignJustify />}</button>
+      </>}
       {inSong && settings.showEditButton && (
-        <Link to={"/editor" + pathname} className="notA button" title="Edit">
-          <i className="fas fa-pencil-alt"></i>
-        </Link>
+        <Link to={"/editor" + pathname} className="notA button" title="Upravit"><FaPencilAlt /></Link>
       )}
       {pathname === "/settings" ? (
-        <i className="fas fa-arrow-left button" onClick={() => navigate(-1)}></i>
+        <button className="button" title="Zpět" onClick={() => navigate(-1)}><FaArrowLeft /></button>
       ) : (
-        <Link to="settings" className="notA button" title="Settings">
-          <i className="fas fa-cog"></i>
-        </Link>
+        <Link to="/settings" className="notA button" title="Nastavení"><FaCog /></Link>
       )}
-      {!!settings.showRandomSongButton && (
-        <Link
-          to={
-            "/" +
-            (inEditor ? "editor/" : "") +
-            model.songIDs[parseInt("" + Math.random() * model.songIDs.length)]
-          }
-          className="notA button"
-          title="Random song"
-        >
-          <i className="fas fa-random"></i>
-        </Link>
+      {settings.showRandomSongButton && randomId && (
+        <Link to={(inEditor ? "/editor/" : "/") + randomId} className="notA button" title="Random song"><FaRandom /></Link>
       )}
-      {!!settings.showYTButton && !!song?.title && (
-        <a
-          href={
-            "https://www.youtube.com/results?search_query=" +
-            song?.title +
-            " " +
-            song?.author
-          }
-          className="button notA"
-          target="blank_"
-        >
-          <i className="fab fa-youtube"></i>
-        </a>
+      {settings.showYTButton && song && (
+        <a href={"https://www.youtube.com/results?search_query=" + encodeURIComponent(song.title + " " + song.author)}
+          className="button notA" target="_blank" rel="noreferrer" title="YouTube"><FaYoutube /></a>
       )}
-      {!!settings.showFavorites && (
-        <i
-          className={
-            "button " +
-            (model.isFavorite(song?.id || "") ? "fas fa-star" : "far fa-star")
-          }
-          title="Auto fit"
-          onClick={() => toggleFavorite(song?.id || "")}
-        ></i>
+      {settings.showFavorites && favoriteId && (
+        <button className="button" title="Oblíbené" onClick={() => toggleFavorite(favoriteId)}>
+          {model.isFavorite(favoriteId) ? <FaStar /> : <FaRegStar />}
+        </button>
       )}
-      {!!settings.showAutoFitButton && (
-        <i
-          className="button fas fa-expand-arrows-alt"
-          title="Auto fit"
-          onClick={() => model.autoFit()}
-        ></i>
+      {settings.showAutoFitButton && (
+        <button className="button" title="Auto fit" onClick={() => model.autoFit()}><FaExpandArrowsAlt /></button>
       )}
-      {!!settings.showFontSizeButton && (
-        <i
-          className="button fas fa-search-plus"
-          title="Font size"
-          onClick={() => togglePopup("fontsize")}
-        ></i>
+      {settings.showFontSizeButton && (
+        <button className="button" title="Font size" onClick={() => togglePopup("fontsize")}><FaSearchPlus /></button>
       )}
-      {!!settings.displayChords && settings.showTranspositionButton && (
-        <i
-          className="button fas fa-hashtag"
-          title="Transpoze"
-          onClick={() => togglePopup("transpose")}
-        >
-          {settings.transpose && <>&thinsp;{settings.transpose}</>}
-        </i>
+      {settings.displayChords && settings.showTranspositionButton && (
+        <button className="button" title="Transpoze" onClick={() => togglePopup("transpose")}><FaHashtag />{settings.transpose}</button>
       )}
-      {!!settings.showColumnsButton && (
-        <i
-          className="button fas fa-columns"
-          title="Columns"
-          onClick={() => toggleColumns()}
-        >
-          &thinsp;{settings.columns}
-        </i>
+      {settings.showColumnsButton && (
+        <button className="button" title="Columns" onClick={toggleColumns}><FaColumns />{settings.columns}</button>
       )}
-      {!!settings.showLineBreakButton && (
-        <i
-          className={
-            "button fas " +
-            (settings.lineBreak ? "fa-heart-broken" : "fa-heart")
-          }
-          onClick={() => model.setSettings({ lineBreak: !settings.lineBreak })}
-          title="Line Break"
-        ></i>
+      {settings.showLineBreakButton && (
+        <button className="button" title="Line Break" onClick={() => model.setSettings({lineBreak: !settings.lineBreak})}>
+          {settings.lineBreak ? <FaHeartBroken /> : <FaHeart />}
+        </button>
       )}
-      {!!model.state.session.leader && (
-        <i
-          className="button fas fa-broadcast-tower"
-          onClick={() => model.broadcastSong()}
-          title="Broadcast"
-        ></i>
-      )}
-      {!!popup.length && (
+      {popup !== "" && (
         <div id="popup">
           {
             {

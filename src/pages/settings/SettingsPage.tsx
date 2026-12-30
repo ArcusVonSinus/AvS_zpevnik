@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import {
-  FaBroadcastTower,
+  FaBook,
   FaBrush,
   FaCog,
   FaCogs,
@@ -14,7 +14,7 @@ import "./SettingsPage.scss";
 import AdvancedSettings from "./sections/Advanced";
 import BehaviorSettings from "./sections/Behavior";
 import ButtonsSection from "./sections/Buttons";
-import SessionSettings from "./sections/Session";
+import LibrarySettings from "./sections/Library";
 import VisualSettings from "./sections/Visual";
 
 export default function SettingsPage() {
@@ -32,9 +32,9 @@ export default function SettingsPage() {
         { title: "Behavior", element: <BehaviorSettings />, icon: <FaCog /> },
         { title: "Buttons", element: <ButtonsSection />, icon: <FaSquare /> },
         {
-            title: "Session",
-            element: <SessionSettings />,
-            icon: <FaBroadcastTower />,
+            title: "Zpěvník",
+            element: <LibrarySettings />,
+            icon: <FaBook />,
         },
         { title: "Advanced", element: <AdvancedSettings showNSFW={showNSFW > 0}/>, icon: <FaCogs /> },
     ];
@@ -48,7 +48,7 @@ export default function SettingsPage() {
             <div className="grid">
                 <div className="left">
                     {sections.map((section, key) => (
-                        <div className="item" onClick={() => setSelected(key)}>
+                        <div key={key} className="item" onClick={() => setSelected(key)}>
                             {section.icon} {section.title}
                         </div>
                     ))}

@@ -3,6 +3,7 @@ export interface Verse {name: string, lyrics: string}
 
 export interface Song {
     id: string,
+    version?: string,
     title: string,
     author: string,
     capo: number, 
@@ -11,14 +12,11 @@ export interface Song {
 }
 
 export function lyricsToVerses(lyrics: string): Verse[]{
-    let verseNames: string[] = []
-    lyrics.replaceAll(/<.*>/g, (x: string) => {verseNames.push(x.slice(1,-1)); return x})
-    console.log(JSON.stringify(lyrics))
-
-    lyrics=lyrics.replace(/<.*>\r\n/,"")
-    let verses = lyrics.split(/\r\n<.*>\r\n/g)
-    console.log(verseNames,verses)
-    return verses.map((verse, key) => ({name:verseNames[key], lyrics:verse}))
+    const parts = lyrics.replace(/\r?\n/g, "\r\n").split(/(?:^|\r\n)<([^<>\r\n]*)>\r\n/);
+    const verses: Verse[] = [];
+    if (parts[0] || parts.length === 1) verses.push({name:"1.", lyrics:parts[0]});
+    for (let i=1; i<parts.length; i+=2) verses.push({name:parts[i], lyrics:parts[i+1]});
+    return verses;
 }
 
 export function versesToLyrics(verses: Verse[]): string{

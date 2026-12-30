@@ -1,70 +1,28 @@
-# Getting Started with Create React App
+# Zpěvník on Cloudflare Pages
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The app starts empty. It uses a private R2 Standard bucket with one JSON object named `songs.json`. The Pages Function at `/api/songs` serves the entire collection. **Anyone with the URL can read and download all songs.** Only people with the shared password can publish edits. Use material you can share publicly. There is no PocketBase connection, SQL setup, user registration or live session broadcasting.
 
-## Available Scripts
+## Deploy
 
-In the project directory, you can run:
+1. Push this version to a repository you control. In Cloudflare, create a Pages project connected to that repository. Use the directory containing `package.json` and `functions/` as the root. Use Node 22.16 or later, build command `npm run build` and output directory `build`. Set the build variable `CI=false` so existing Create React App lint warnings do not stop the build.
+2. In Storage & databases → R2, enable R2 and create a Standard bucket. Leave public bucket access disabled. There is no initial upload.
+3. In the Pages project under Settings → Bindings, add an R2 bucket binding named **SONGBOOK** pointing to this bucket.
+4. Under Settings → Variables and Secrets add **EDIT_PASSWORD** as an encrypted secret for production. Use a long unique passphrase shared only with your editors. Never prefix it with REACT_APP_ or commit it to Git.
+5. Redeploy after setting the binding and secret. Use separate storage and a different secret for previews, or leave previews unbound. Opening `/api/songs` should return `[]` initially. A 503 indicates missing configuration or a temporary storage failure. Dragging only the build folder into the dashboard omits the function.
 
-### `npm start`
+## Use
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- Tap **+** for a new song or the pencil to edit. Enter chords in square brackets. The editor supports individual verses and full text with verse headings such as `<1.>` on their own line.
+- **Uložit** saves to this device first. Enter the shared password under **Synchronizace** and tap **Odeslat** to publish. The password stays in memory until reload or an authentication failure. If offline, reopen the app when connected and supply the password again if requested. Check that the pending count clears before clearing site data.
+- The book refreshes on launch, on returning to the app, on reconnection or via **Synchronizovat**. If another device has changed the same song, save a copy or discard your local change. The app does not silently overwrite the remote song.
+- For a backup, download `songs.json` from R2. Keep unsent changes on the original device until published.
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## iPad
 
-### `npm test`
+Open the production HTTPS address in Safari. Choose Share → Add to Home Screen and enable Open as Web App if offered. **Open the new icon while still online.** In the sidebar choose **Synchronizace**. Check the song count, **Synchronizováno** and **Připraveno pro offline použití**. Test by closing the app, enabling airplane mode and reopening it from the icon. Try searching, changing songs and editing. Reconnect and verify the edit on another device.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+The production service worker caches the app shell and navigation routes. The full songbook and pending edits live in local storage. Persistent storage is requested where available. iPadOS can still clear website data, so refresh before a trip. A storage error means the local copy could not be updated. YouTube requires internet access.
 
-### `npm run build`
+## Local verification
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Use Node 22.16 or newer. Run `node --test tests/songbook.mjs` for the simulated R2 and sync tests. Run `npm ci` followed by `npm run build` to compile and check the service worker entries. Create an ignored `.dev.vars` file containing `EDIT_PASSWORD="your local password"`. Run `npx wrangler pages dev build --r2=SONGBOOK` from the repository root and use its localhost URL. Wrangler uses local storage for this binding. The ordinary React development server has no Pages API or production offline cache.

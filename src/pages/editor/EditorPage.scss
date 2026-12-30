@@ -115,3 +115,15 @@
     }
   }
 }
+
+#editor-page {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  input, textarea, .editor, .preview { min-width: 0; }
+  .add-verse { padding: .6em; font: inherit; background: var(--widget-bg); color: inherit; border: 0; }
+  @media (max-width: 740px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 70% 30%;
+    .editor { padding: .5em; height: calc(100% - 1em); font-size: 16px; }
+    .editor .verses .verse textarea, .editor .lyrics textarea { font-size: 16px; }
+  }
+}

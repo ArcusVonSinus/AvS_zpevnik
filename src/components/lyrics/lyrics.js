@@ -5,12 +5,12 @@ import './lyrics.scss';
 
 const replacers = [
   {
-    reg: /\\h{(.*?)}/g,
-    fun: str => `<span class="hskip" style="width:${str.substring(3, str.length - 1)}"> </span>`
+    reg: /\\h{(\d+(?:\.\d+)?(?:em|rem|px|%))}/g,
+    fun: str => `<span class="hskip" style="width:${str.slice(str.indexOf("{")+1, -1)}"> </span>`
   },
   {
-    reg: /\\hskip{(.*?)}/g,
-    fun: str => `<span class="hskip" style="width:${str.substring(3, str.length - 1)}"> </span>`
+    reg: /\\hskip{(\d+(?:\.\d+)?(?:em|rem|px|%))}/g,
+    fun: str => `<span class="hskip" style="width:${str.slice(str.indexOf("{")+1, -1)}"> </span>`
   },
   {
     reg: "|:",
@@ -34,13 +34,14 @@ export function Lyrics({ children = "", name = "" }) {
   let text = (typeof children === "string") ? children : ""
   if (typeof name !== "string") name = ""
 
+  text = text.replaceAll("<", "&lt;").replaceAll(">", "&gt;")
   replacers.forEach(r => text = text.replaceAll(r.reg, r.fun))
 
   const rows = text.split("\n")
 
   return <div className="chord-lyrics">
     
-    {rows.map((row,key) => <div className={`lyrics-line ${row.includes("<chord>")?"has-chords":""}`}>
+    {rows.map((row,key) => <div key={key} className={`lyrics-line ${row.includes("<chord>")?"has-chords":""}`}>
       {key===0&&<div className="verse-name">{name}</div>}
       <Markdown
         options={{

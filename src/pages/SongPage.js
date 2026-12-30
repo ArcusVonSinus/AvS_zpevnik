@@ -1,19 +1,10 @@
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSwipeable } from 'react-swipeable';
 import { Song } from '../components/song';
 import model from '../resources/model/model';
 import './SongPage.scss';
-
-let prevFunct = () => { };
-let nextFunct = () => { };
-window.addEventListener("keyup", (e) => {
-    if (e.key === "ArrowRight") {
-        nextFunct();
-    }
-    if (e.key === "ArrowLeft")
-        prevFunct();
-})
 
 export default function SongPage() {
     const song = model.currentSong || {};
@@ -27,12 +18,19 @@ export default function SongPage() {
         onSwipedLeft: () => { navigate("/" + next) },
         onSwipedRight: () => { navigate("/" + prev) },
     })
-    prevFunct = () => { navigate("/" + prev) }
-    nextFunct = () => { navigate("/" + next) }
+    React.useEffect(() => {
+        function arrows(event) {
+            if (event.target instanceof HTMLInputElement) return
+            if (event.key === "ArrowRight") navigate("/" + next)
+            if (event.key === "ArrowLeft") navigate("/" + prev)
+        }
+        window.addEventListener("keyup", arrows)
+        return () => window.removeEventListener("keyup", arrows)
+    }, [navigate, next, prev])
 
     return <>
-        <Link className="notA" to={"/" + prev}><div className="prev"><i className="fas fa-chevron-left"></i></div></Link>
-        <Link className="notA" to={"/" + next}><div className="next"><i className="fas fa-chevron-right"></i></div></Link>
+        <Link className="notA" to={"/" + prev}><div className="prev"><FaChevronLeft /></div></Link>
+        <Link className="notA" to={"/" + next}><div className="next"><FaChevronRight /></div></Link>
         <div className="page" id="song-page" {...(model.settings.swipeGesturesPrevNext ?handlers:{})}>
             <Song
                 song={song}

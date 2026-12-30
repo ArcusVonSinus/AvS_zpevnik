@@ -1,30 +1,15 @@
-import { Record, RecordSubscription } from "pocketbase";
-import { getCacheSongs, getSongs } from "../api/song";
+import { getSongs, syncSongs } from "../api/song";
 import { autoFit, getCurrentSongId, normalize } from "../helpers";
-import {
-    changeSessionSong,
-    endSession,
-    newSession,
-    subscribeToSession,
-    unsubscribeFromSession,
-} from "../pocket/session";
+import type { Song } from "./songHelper";
 
 type id = string;
 
-export interface song {
-    id: id;
-    title: string;
-    author: string;
-    capo: number;
-    sfw: boolean;
-    verses: any;
-}
+export type song = Song;
 
 class ZpevnikDataModel {
     updateCallbacks: (() => any)[] = [];
     state = {
-        navigate: (to: string) => {},
-        songs: [],
+        songs: getSongs() as Song[],
         settings: {
             columns: 1,
             transpose: 0,
@@ -59,25 +44,19 @@ class ZpevnikDataModel {
             maxColumns: 3,
             separateFavorites: false,
 
-            autofitOnSessionUpdate: false,
             autofitShowTitle: false,
 
             yeet: false,
 
             editorMode: "verses",
-            secret: "ahoj",
-            showEditButton: false,
-        },
-        session: {
-            online: false,
-            code: "",
-            leader: false,
+            showEditButton: true,
         },
     };
 
     //set update callback function
     addUpdateCallback(fn: () => void) {
         this.updateCallbacks.push(fn);
+        return () => { this.updateCallbacks = this.updateCallbacks.filter(cb => cb !== fn); };
     }
 
     //call update callback function to notify listeners
@@ -100,22 +79,12 @@ class ZpevnikDataModel {
                 ...settings,
             },
         });
-        localStorage.setItem("settings", JSON.stringify(this.settings));
+        try { localStorage.setItem("settings", JSON.stringify(this.settings)); } catch { /* Keep in-memory settings. */ }
     }
 
     //on route change
     onRouteChanged() {
         if (this.state.settings.resetTranspositions) this.setSettings({ transpose: 0 });
-    }
-
-    //load songs from local storage, then attempt to load from server
-    async loadSongs() {
-        const cache = getCacheSongs();
-        if (Array.isArray(cache)) this.setState({ songs: cache });
-
-        getSongs().then((res) => {
-            this.setState({ songs: res });
-        });
     }
 
     //load settings from local storage
@@ -124,23 +93,13 @@ class ZpevnikDataModel {
         if (settings) this.setSettings(settings);
     }
 
-    //load session data
-    loadSession() {
-        const session = JSON.parse(localStorage.getItem("session") || "false");
-        if (session) this.setState({ session: session });
-        if (this.state.session.online && !this.state.session.leader) {
-            subscribeToSession(this.state.session.code, (e: RecordSubscription<Record>) =>
-                this.onSessionUpdate(e),
-            ).catch((err) => {
-                this.leaveSession();
-            });
-        }
-    }
-
     constructor() {
         this.loadSettings();
-        this.loadSongs();
-        this.loadSession();
+        const refresh = () => this.setState({ songs: getSongs() });
+        window.addEventListener("songchange", refresh);
+        window.addEventListener("storage", refresh);
+        window.addEventListener("online", syncSongs);
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) syncSongs(); });
     }
 
     //get settings
@@ -156,7 +115,7 @@ class ZpevnikDataModel {
     get songs() {
         let set = this.state.settings;
         let favorites: string[] = set.favorites || [];
-        let songs: song[] = this.state.songs || [];
+        let songs: song[] = this.state.songs.slice();
 
         //if (!set.displayNsfw)
         //    songs = songs.filter(s => s.sfw)
@@ -196,73 +155,6 @@ class ZpevnikDataModel {
         return favorites.includes(id);
     }
 
-    onSessionUpdate(event: RecordSubscription<Record>) {
-        if (event.action === "update") this.state.navigate(event.record.song);
-        if (event.action === "delete") this.leaveSession();
-        if (this.settings.autofitOnSessionUpdate) this.autoFit();
-    }
-
-    async startSession() {
-        newSession()
-            .then((code) => {
-                localStorage.setItem("session", JSON.stringify(this.state.session));
-                this.setState({
-                    session: {
-                        code: code,
-                        online: true,
-                        leader: true,
-                    },
-                });
-                localStorage.setItem("session", JSON.stringify(this.state.session));
-            })
-            .catch((err) => {
-                alert("Error starting new session.");
-            });
-    }
-
-    async joinSession() {
-        const code = prompt("Session code:")?.toUpperCase();
-        if (!code) return;
-        subscribeToSession(code, (e: RecordSubscription<Record>) => this.onSessionUpdate(e))
-            .then(() => {
-                this.setState({
-                    session: {
-                        online: true,
-                        leader: false,
-                        code: code,
-                    },
-                });
-                localStorage.setItem("session", JSON.stringify(this.state.session));
-            })
-            .catch((err) => {
-                alert("Error joining session.");
-            });
-    }
-
-    async broadcastSong() {
-        changeSessionSong(this.state.session.code, getCurrentSongId()).catch((err) => {
-            alert("Session error.");
-        });
-    }
-
-    async leaveSession() {
-        if (this.state.session.leader) {
-            endSession(this.state.session.code);
-        } else {
-            unsubscribeFromSession();
-        }
-
-        this.setState({
-            session: {
-                online: false,
-                leader: false,
-                code: "",
-            },
-        });
-        localStorage.setItem("session", JSON.stringify(this.state.session));
-    }
-
-    ////
     autoFit() {
         autoFit();
     }

@@ -72,22 +72,4 @@
     color: #777;
   }
 
-  .session {
-    .buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-gap: 1em;
-      margin-top: .85em;
-      padding-bottom: 1em;
-      .button {
-        padding: 0.5em 1em;
-        box-shadow: var(--shadow);
-        border-radius: var(--border-radius);
-        background-color: var(--widget-bg);
-        &:hover {
-          background-color: var(--widget-bg-hover);
-        }
-      }
-    }
-  }
 }
