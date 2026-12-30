@@ -14,6 +14,12 @@ export default function SongPage() {
 
     const navigate = useNavigate()
 
+    React.useEffect(() => {
+        const appTitle = document.title
+        if (song.title) document.title = `${song.title} | ${appTitle}`
+        return () => { document.title = appTitle }
+    }, [song.title])
+
     const handlers = useSwipeable({
         onSwipedLeft: () => { navigate("/" + next) },
         onSwipedRight: () => { navigate("/" + prev) },
