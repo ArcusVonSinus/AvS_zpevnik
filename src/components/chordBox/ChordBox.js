@@ -4,13 +4,13 @@ import model from '../../resources/model/model';
 import './ChordBox.scss';
 import Diagram from '@tombatossals/react-chords/lib/Chord';
 
-export function ChordBox({ children }) {
+export function ChordBox({ children, trailing }) {
     let string = children?.[0]
     if (typeof string !== "string") string = ""
 
     let chords = string.split(" ")
 
-    return <span className='chord-box'>
+    return <span className={trailing ? 'chord-box trailing' : 'chord-box'}>
         {chords.map((c, index) => {
             return <Chord key={index} chord={c} />
         })}

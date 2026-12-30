@@ -18,3 +18,10 @@ test("a standalone chord line keeps the refrain label and all chords in order", 
   expect(second.classList.contains("has-chords")).toBe(true);
   expect(second.classList.contains("chords-only")).toBe(false);
 });
+
+test("only chords after the final syllable reserve space on a mixed line", () => {
+  const { container } = render(<Lyrics>{"[E]Salome! Pláčeš? [Am]La la [E]la [Am] [C] [G] [E]\r\n[C]la"}</Lyrics>);
+  const boxes = selector => Array.from(container.querySelectorAll(selector), el => el.textContent);
+  expect(boxes(".chord-box.trailing")).toEqual(["Am", "C", "G", "E"]);
+  expect(boxes(".chord-box:not(.trailing)")).toEqual(["E", "Am", "E", "C"]);
+});

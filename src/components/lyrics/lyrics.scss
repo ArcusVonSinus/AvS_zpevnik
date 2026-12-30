@@ -7,9 +7,12 @@
             margin: 0em;
             font-size: 1em;
             z-index: 100;
-            &.chords-only .chord-box {
+            &.chords-only .chord-box,
+            .chord-box.trailing {
                 display: inline-block;
                 position: relative;
+            }
+            &.chords-only .chord-box {
                 transform: none;
             }
             &:first-child.with-chords {

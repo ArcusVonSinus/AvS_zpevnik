@@ -42,12 +42,17 @@ export function Lyrics({ children = "", name = "" }) {
   return <div className="chord-lyrics">
     
     {rows.map((row,key) => {
-      const chordsOnly = /^\s*(?:<chord>[^<]*<\/chord>\s*)+$/.test(row)
+      const ending = row.match(/(?:<chord>[^<]*<\/chord>\s*)+$/)
+      const chordsOnly = ending && !row.slice(0, ending.index).trim()
       const lineType = chordsOnly ? "chords-only" : row.includes("<chord>") ? "has-chords" : ""
+      // Only chords without a following syllable should take up horizontal space.
+      const content = ending && !chordsOnly
+        ? row.slice(0, ending.index) + ending[0].replaceAll("<chord>", '<chord trailing="true">')
+        : row
       return <div key={key} className={`lyrics-line ${lineType}`}>
         {key === 0 && <div className="verse-name">{name}</div>}
         <Markdown options={{ overrides: { chord: { component: ChordBox } } }}>
-          {row}
+          {content}
         </Markdown>
       </div>
     })}
