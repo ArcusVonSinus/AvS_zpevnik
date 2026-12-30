@@ -5,13 +5,14 @@ import { Song as SongComponent } from "../../components/song"
 import "./EditorPage.scss"
 import NumberInput from "../../components/numberInput/NumberInput"
 import { saveSong, needsPassword } from "../../resources/api/song"
-import { useNavigate, useParams } from "react-router"
+import { useLocation, useNavigate, useParams } from "react-router"
 
 
 export default function EditorPage(){
         
     const { id } = useParams<string>();
-    const initial = id ? model.getSongById(id) : emptySong;
+    const { state } = useLocation();
+    const initial = id ? model.getSongById(id) : {...emptySong, verses: state?.importedVerses ?? emptySong.verses};
     if (!initial) return <p>Čekám na načtení písně…</p>;
     return <Editor key={id || "new"} initial={initial} />;
 }

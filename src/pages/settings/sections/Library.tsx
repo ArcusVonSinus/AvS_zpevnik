@@ -22,6 +22,7 @@ export default function LibrarySettings() {
     {queue.length > 0 && <Link to={"/" + queue[0].song.id}>Otevřít místní úpravu</Link>}
     {first && !queue.length && <Link to={"/" + first}>Otevřít zpěvník</Link>}
     <Link to="/editor">+ Nová píseň</Link>
+    <Link to="/convert">Převést z textu</Link>
     <button disabled={status.busy} onClick={() => syncSongs()}>Synchronizovat</button>
     {!!queue.length && <>
       <p>Neodeslané změny v tomto zařízení: {queue.length}</p>

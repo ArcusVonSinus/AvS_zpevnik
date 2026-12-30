@@ -316,6 +316,23 @@ input {
   padding: .4rem .65rem;
   border-radius: .4rem;
 }
+.convert {
+  textarea {
+    display: block;
+    box-sizing: border-box;
+    margin: .5rem 0 1rem;
+    width: 100%;
+    padding: .8rem;
+    background: var(--primary-bg);
+    color: var(--primary-text);
+    border: 2px solid var(--border);
+    border-radius: var(--border-radius);
+    font: 1rem/1.5 monospace;
+    resize: vertical;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+}
+
 .library {
   max-width: 36rem;
   margin: 2rem auto;

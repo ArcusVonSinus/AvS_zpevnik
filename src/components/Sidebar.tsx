@@ -1,4 +1,4 @@
-import { FaArrowLeft, FaStar, FaPlus } from "react-icons/fa";
+import { FaArrowLeft, FaStar, FaPlus, FaPaste } from "react-icons/fa";
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSwipeable } from "react-swipeable";
@@ -35,6 +35,7 @@ export default function Sidebar({ toggle, open }: props) {
 
       <Link to="/library" className="notA song" onClick={toggle}>Synchronizace</Link>
       <Link to="/editor" className="notA song" onClick={toggle}><span><FaPlus /> Nová píseň</span></Link>
+      <Link to="/convert" className="notA song" onClick={toggle}><span><FaPaste /> Převést z textu</span></Link>
       {!!model.settings.separateFavorites&& !!model.settings.favorites.length && <>
         <div className="divider">Favorites</div>
         {model.searchSongs(query).filter(song => model.isFavorite(song.id)).map((song) => <SongLink key={song.id} toggle={()=>toggle()} song={song} editor={editor}/>)}

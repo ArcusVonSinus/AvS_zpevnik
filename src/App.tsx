@@ -11,6 +11,7 @@ import SongPage from "./pages/SongPage";
 import TestPage from "./pages/TestPage";
 import TexToLyricsPage from "./pages/TexToLyrics";
 import EditorPage from "./pages/editor/EditorPage";
+import ConvertPage from "./pages/editor/ConvertPage";
 import SettingsPage from "./pages/settings/SettingsPage";
 import model from "./resources/model/model";
 
@@ -45,6 +46,7 @@ function App() {
           <Route path="/source" element={<Source />} />
           <Route path="/library" element={<LibrarySettings />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/convert" element={<ConvertPage/>}/>
           <Route path="/editor" element={<EditorPage/>}/>
           <Route path="/editor/:id" element={<EditorPage/>}/>
           <Route path="/new" element={<Navigate replace to="/editor" />} />
