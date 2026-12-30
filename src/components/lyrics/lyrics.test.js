@@ -8,6 +8,15 @@ jest.mock("../../resources/model/model", () => ({
   state: { settings: {} }
 }));
 
+test("a final size suffix scales every chord in the same brackets", () => {
+  const { container } = render(<Lyrics>{"[Dm Dm-A7 Dm A7 Dm Dm-A7 Dm-A7 Dm|0.7] [C]"}</Lyrics>);
+  const [group, next] = container.querySelectorAll(".chord-box");
+  const chords = Array.from(group.querySelectorAll(".chord"));
+  expect(chords.map(el => el.textContent)).toEqual(["Dm", "Dm-A7", "Dm", "A7", "Dm", "Dm-A7", "Dm-A7", "Dm"]);
+  chords.forEach(el => expect(el.style.fontSize).toBe("0.7em"));
+  expect(next.querySelector(".chord").style.fontSize).toBe("");
+});
+
 test("chord sizes survive transposition without changing neighboring chords", () => {
   model.settings.transpose = 2;
   try {

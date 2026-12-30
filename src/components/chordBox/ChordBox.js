@@ -8,11 +8,12 @@ export function ChordBox({ children, trailing }) {
     let string = children?.[0]
     if (typeof string !== "string") string = ""
 
-    let chords = string.split(" ")
+    const groupSize = string.trimEnd().match(/\|([^\s|]+)$/)
+    const chords = (groupSize ? string.slice(0, groupSize.index) : string).split(" ")
 
     return <span className={trailing ? 'chord-box trailing' : 'chord-box'}>
         {chords.map((c, index) => {
-            return <Chord key={index} chord={c} />
+            return <Chord key={index} chord={c} groupSize={groupSize?.[1]} />
         })}
     </span>
 
@@ -28,7 +29,7 @@ class Chord extends React.Component {
     }
 
     render() {
-        const [name, size] = this.props.chord.split("|")
+        const [name, size = this.props.groupSize] = this.props.chord.split("|")
         const scale = Number(size)
         const style = Number.isFinite(scale) && scale > 0 ? { fontSize: `${scale}em` } : undefined
         const chordInfo = ChordHelper.getChordInfoFromString(name, model.settings.transpose)
