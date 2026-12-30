@@ -41,17 +41,15 @@ export function Lyrics({ children = "", name = "" }) {
 
   return <div className="chord-lyrics">
     
-    {rows.map((row,key) => <div key={key} className={`lyrics-line ${row.includes("<chord>")?"has-chords":""}`}>
-      {key===0&&<div className="verse-name">{name}</div>}
-      <Markdown
-        options={{
-          overrides: {
-            chord: {
-              component: ChordBox
-            },
-          }
-        }}
-      >{row}</Markdown>
-    </div>)}
+    {rows.map((row,key) => {
+      const chordsOnly = /^\s*(?:<chord>[^<]*<\/chord>\s*)+$/.test(row)
+      const lineType = chordsOnly ? "chords-only" : row.includes("<chord>") ? "has-chords" : ""
+      return <div key={key} className={`lyrics-line ${lineType}`}>
+        {key === 0 && <div className="verse-name">{name}</div>}
+        <Markdown options={{ overrides: { chord: { component: ChordBox } } }}>
+          {row}
+        </Markdown>
+      </div>
+    })}
   </div>
 }

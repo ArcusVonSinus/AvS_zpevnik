@@ -11,8 +11,8 @@ export function ChordBox({ children }) {
     let chords = string.split(" ")
 
     return <span className='chord-box'>
-        {chords.map(c => {
-            return <Chord chord={c} />
+        {chords.map((c, index) => {
+            return <Chord key={index} chord={c} />
         })}
     </span>
 

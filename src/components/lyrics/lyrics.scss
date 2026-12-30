@@ -7,6 +7,11 @@
             margin: 0em;
             font-size: 1em;
             z-index: 100;
+            &.chords-only .chord-box {
+                display: inline-block;
+                position: relative;
+                transform: none;
+            }
             &:first-child.with-chords {
                 padding-top: 1em;
             }
