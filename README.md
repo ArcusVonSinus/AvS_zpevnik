@@ -10,7 +10,7 @@ The app starts empty. It uses a private R2 Standard bucket with one JSON object 
 
 ## Deploy
 
-1. Push this version to a repository you control. In Cloudflare, create a Pages project connected to that repository. Use the directory containing `package.json` and `functions/` as the root. Use Node 22.16 or later, build command `npm run build` and output directory `build`. Set the build variable `CI=false` so existing Create React App lint warnings do not stop the build.
+1. Push this version to a repository you control. In Cloudflare, go to Workers & Pages → Create application → Continue to Pages (or Get started) → Import an existing Git repository. If the form asks for a deploy command such as `npx wrangler deploy`, switch to Pages. Use the directory containing `package.json` and `functions/` as the root. Use Node 22.16 or later, build command `npm run build` and output directory `build`.
 2. In Storage & databases → R2, enable R2 and create a Standard bucket. Leave public bucket access disabled. There is no initial upload.
 3. In the Pages project under Settings → Bindings, add an R2 bucket binding named **SONGBOOK** pointing to this bucket.
 4. Under Settings → Variables and Secrets add **EDIT_PASSWORD** as an encrypted secret for production. Use a long unique passphrase shared only with your editors. Never prefix it with REACT_APP_ or commit it to Git.

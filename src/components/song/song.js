@@ -1,17 +1,7 @@
 import React from 'react';
-import ChordHelper from '../../resources/model/chordHelper';
 import model from '../../resources/model/model';
 import { Lyrics } from '../lyrics';
 import './song.scss';
-
-function transpose(lyrics="", howMuch=0){
-  if(typeof lyrics !== "string")return ""
-  return lyrics.replaceAll(/\[(.*?)\]/g,chord => {
-    return chord.replaceAll(/[CDEFGAB][#b]?/g, note => {
-      return ChordHelper.getNoteNameById((ChordHelper.getNoteId(note)+howMuch)%12)
-    })
-  })
-}
 
 export function Song({song,columns=1, fontSize=20, trans=0,transposeCapo=false, instrument=""}){
 
