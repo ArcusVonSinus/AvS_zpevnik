@@ -28,11 +28,14 @@ class Chord extends React.Component {
     }
 
     render() {
-        const chordInfo = ChordHelper.getChordInfoFromString(this.props.chord, model.settings.transpose)
+        const [name, size] = this.props.chord.split("|")
+        const scale = Number(size)
+        const style = Number.isFinite(scale) && scale > 0 ? { fontSize: `${scale}em` } : undefined
+        const chordInfo = ChordHelper.getChordInfoFromString(name, model.settings.transpose)
 
         let chord = chordInfo?.diagrams?.[model.settings.chords]?.positions?.[0]
 
-        return <span className='chord' onClick={()=>this.setState({diagramOpen:!this.state.diagramOpen})}>
+        return <span className='chord' style={style} onClick={()=>this.setState({diagramOpen:!this.state.diagramOpen})}>
             {this.state.diagramOpen && ["guitar", "ukulele"].includes(model.settings.chords) && <div className="chord-chart">
                 {chord?<Diagram
                     chord={chord}

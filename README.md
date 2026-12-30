@@ -18,7 +18,7 @@ The app starts empty. It uses a private R2 Standard bucket with one JSON object 
 
 ## Use
 
-- Tap **+** for a new song or the pencil to edit. Enter chords in square brackets. The editor supports individual verses and full text with verse headings such as `<1.>` on their own line.
+- Tap **+** for a new song or the pencil to edit. Enter chords in square brackets. Use `[Dm|0.9]` to display Dm at 90% of the normal chord size. The editor supports individual verses and full text with verse headings such as `<1.>` on their own line.
 - **Uložit** saves to this device first. Enter the shared password under **Synchronizace** and tap **Odeslat** to publish. The password stays in memory until reload or an authentication failure. If offline, reopen the app when connected and supply the password again if requested. Check that the pending count clears before clearing site data.
 - The book refreshes on launch, on returning to the app, on reconnection or via **Synchronizovat**. If another device has changed the same song, save a copy or discard your local change. The app does not silently overwrite the remote song.
 - For a backup, download `songs.json` from R2. Keep unsent changes on the original device until published.
