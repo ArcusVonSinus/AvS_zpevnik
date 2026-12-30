@@ -1,6 +1,6 @@
 import type { Verse } from "../../resources/model/songHelper";
 
-const chord = /^[A-H][#b]?(?:maj|min|mi|m|dim|aug|sus|add|M|[0-9#+°-])*(?:\/[A-H][#b]?)?$/;
+const chord = /^[A-H][#b]?(?:maj|min|mi|m|dim|aug|sus|add|M|b(?=\d)|[0-9#+°-])*(?:\/[A-H][#b]?)?$/;
 
 function markBold(line: string) {
     return line.replace(/\*\*([^*\n]+)\*\*/g, (original, token) =>
@@ -26,7 +26,10 @@ function restoreLines(text: string) {
         end = match.index! + match[0].length;
     }
     groups.push(text.slice(end).trim());
-    return groups.join("\n");
+    // Chordless verses can share one text fragment with the previous chorus.
+    return groups.map(group => group.startsWith("**") ? group :
+        group.replace(/ {2,}(?=\d+\.\s|(?:R|Ref|Refrén):\s)/gi, "\n")
+            .replace(/ {3,}/g, "\n")).join("\n");
 }
 
 function chordRow(line: string) {
@@ -34,10 +37,10 @@ function chordRow(line: string) {
     return tokens.length && tokens.every(t => chord.test(t[0])) ? tokens : null;
 }
 
-function overlay(tokens: RegExpMatchArray[], words: string) {
+function overlay(tokens: RegExpMatchArray[], words: string, offset: number) {
     let output = "", cursor = 0;
     for (const token of tokens) {
-        const column = token.index!;
+        const column = Math.max(0, token.index! - offset);
         output += words.slice(cursor, column);
         if (column >= words.length && output && !output.endsWith(" ")) output += " ";
         output += "[" + token[0] + "]";
@@ -71,6 +74,16 @@ export function convertSong(source: string): Verse[] {
     }
 
     const header = /^(?:<([^<>]+)>|(\d+\.|R:|Ref:|Refrén:))$/i;
+    function addLyrics(line: string, tokens: RegExpMatchArray[] | null = null) {
+        const prefix = line.match(/^\s*((?:\[[^\]]+\]\s*)*)(\d+\.|R:|Ref:|Refrén:)\s+/i);
+        if (prefix) {
+            flush();
+            name = prefix[2];
+            line = prefix[1] + line.slice(prefix[0].length);
+        }
+        // Chord columns refer to the original line, including its label.
+        rows.push(tokens ? overlay(tokens, line, prefix?.[0].length ?? 0) : line.trim());
+    }
     for (let i = 0; i < lines.length; i++) {
         const {line, tokens} = lines[i];
         const heading = line.trim().match(header);
@@ -81,10 +94,12 @@ export function convertSong(source: string): Verse[] {
         }
         const next = lines[i + 1];
         if (tokens && next?.line && !next.tokens && !header.test(next.line.trim()) && !next.line.includes("[")) {
-            rows.push(overlay(tokens, next.line));
+            addLyrics(next.line, tokens);
             i++;
+        } else if (tokens) {
+            rows.push(tokens.map(t => "[" + t[0] + "]").join(" "));
         } else {
-            rows.push(tokens ? tokens.map(t => "[" + t[0] + "]").join(" ") : line.trim());
+            addLyrics(line);
         }
     }
     flush();
