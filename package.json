@@ -33,7 +33,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "postbuild": "node tests/check-build.mjs",
+    "postbuild": "node tests/check-build.mjs && node scripts/package-source.mjs",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

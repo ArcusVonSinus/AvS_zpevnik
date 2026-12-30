@@ -49,6 +49,7 @@ export default function Toolbar({ toggleSidebar }: props) {
     <div id="toolbar">
       <button className="button" title="Písně" onClick={toggleSidebar}><FaBars /></button>
       {(!inEditor || editorId) && <Link to="/editor" className="notA button" title="Nová píseň"><FaPlus /></Link>}
+      <Link to="/source" className="button source-link">Zdrojový kód</Link>
       <div className="spacer" />
       {inEditor && <>
         <Link to={editorId ? "/" + editorId : "/"} className="notA button" title="Zpět"><FaArrowLeft /></Link>

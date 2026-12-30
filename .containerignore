@@ -5,4 +5,7 @@
 
 # misc
 ./Containerfile
-./README.md
+.git
+.dev.vars*
+.env*
+.wrangler

@@ -1,3 +1,4 @@
+import Source from "./pages/Source";
 import React, { useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import "./App.scss";
@@ -41,6 +42,7 @@ function App() {
 
       <div id="main">
         <Routes>
+          <Route path="/source" element={<Source />} />
           <Route path="/library" element={<LibrarySettings />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/editor" element={<EditorPage/>}/>

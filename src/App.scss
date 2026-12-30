@@ -324,3 +324,10 @@ input {
   button, a { display: inline-block; font: inherit; padding: .55em .75em; margin: .25em; color: inherit; border-radius: .3em; border: 0; background: var(--widget-bg); cursor: pointer; }
   input { max-width: 80%; }
 }
+
+#app #toolbar .source-link {
+  flex: none;
+  padding: 0 .65em;
+  font-size: .75em;
+  white-space: nowrap;
+}

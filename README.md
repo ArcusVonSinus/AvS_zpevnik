@@ -1,5 +1,11 @@
 # Zpěvník on Cloudflare Pages
 
+**GNU Affero General Public License v3** · [Full license](license.txt) · [Original project](https://github.com/JRadl/zpevnik) · [Fork](https://github.com/ArcusVonSinus/AvS_zpevnik)
+
+Originally by Jakub Rádl and contributors. Modified by Ondřej Bouchala on 2026-12-30 for Cloudflare Pages, R2 storage and offline editing. You may modify and redistribute this program under GNU AGPL v3. It is provided without warranty to the extent permitted by law.
+
+Every production build uses the system tar utility to publish the application and Pages Function source at `/source.tar.gz` and the license at `/license.txt`. Keep both files accessible without sign-in. Use the **Zdrojový kód** toolbar link to verify the download after deployment. Keep credentials outside the packaged source directories.
+
 The app starts empty. It uses a private R2 Standard bucket with one JSON object named `songs.json`. The Pages Function at `/api/songs` serves the entire collection. **Anyone with the URL can read and download all songs.** Only people with the shared password can publish edits. Use material you can share publicly. There is no PocketBase connection, SQL setup, user registration or live session broadcasting.
 
 ## Deploy
