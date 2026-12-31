@@ -1,4 +1,10 @@
-import { convertSong } from "./convert";
+import { convertSong, swapHB } from "./convert";
+
+test("swaps H and B twice without losing lyrics, accidentals or sizing", () => {
+    const source = "B H [Hm B7-H G/B|0.7]\r\n[B/H] [Bb B♭ H#] [Bridge]";
+    expect(swapHB(source)).toBe("B H [Bm H7-B G/H|0.7]\r\n[H/B] [Bb B♭ H#] [Bridge]");
+    expect(swapHB(swapHB(source))).toBe(source);
+});
 
 test("moves labels under chord rows into section names without shifting chords", () => {
     expect(convertSong("   Ami   C\n1. Něžná i proradná\nAmi   E   Ami\nR: Salome, noc\nR: Salome, tančíš.\n2. Noci už ubývá")).toEqual([

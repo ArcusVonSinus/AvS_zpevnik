@@ -2,9 +2,6 @@ import model from "./model"
 import guitar from '@tombatossals/chords-db/lib/guitar.json';
 import ukulele from '@tombatossals/chords-db/lib/ukulele.json';
 
-console.log(guitar)
-console.log(ukulele)
-
 class ChordHelper {
     static notes = [
         ["C", "B#", "H#"],
@@ -17,8 +14,8 @@ class ChordHelper {
         ["G"],
         ["G#", "Ab"],
         ["A"],
-        ["A#", "Bb", "Hb"],
-        ["B", "H", "Cb"],
+        ["A#", "B", "Bb", "Hb"],
+        ["H", "Cb"],
     ]
 
     static scales = [
@@ -34,7 +31,8 @@ class ChordHelper {
     static ukuleleScale = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
 
     static getNoteId(string) {
-        return this.notes.findIndex(row => row.includes(string))
+        const note = string.replace("♭", "b").replace("♯", "#")
+        return this.notes.findIndex(row => row.includes(note))
     }
 
     //returns note name from selected scale in settings
@@ -47,22 +45,25 @@ class ChordHelper {
         return this.getNoteNameById(this.getNoteId(string))
     }
 
-    static getTransposedNoteNameFromString(string, howMuch) {
-        return this.getNoteNameById((this.getNoteId(string) + howMuch) % 12)
+    static transposedId(note, semitones) {
+        return ((this.getNoteId(note) + semitones) % 12 + 12) % 12
     }
 
-    static getChordInfoFromString(string, trans) {
+    static getTransposedNoteNameFromString(string, howMuch) {
+        return this.getNoteNameById(this.transposedId(string, howMuch))
+    }
+
+    static getChordInfoFromString(string, trans = 0) {
         if (typeof string !== "string") return undefined
-        const ogNote = string.match(/[CDEFGABH][#b]?/)?.[0]
+        const ogNote = string.match(/[A-H][#b♭♯]?/)?.[0]
         if(!ogNote)return {name:string}
-        const noteId = (this.getNoteId(ogNote) + trans) % 12;
-        let suffix = string.replace(/[CDEFGABH][#b]?/, "") 
-        suffix = suffix.replace(/\/[CDEFGABH][#b]?/, (str) => {
-            const note = str.substring(1,str.length)
-            return "/"+this.getTransposedNoteNameFromString(note, trans)
-        })
+        const noteId = this.transposedId(ogNote, trans)
+        let suffix = string.replace(ogNote, "")
         if (suffix === "mi") suffix = "m"
-        let diagramSuffix = suffix;
+        let diagramSuffix = suffix.replace(/\/([A-H][#b♭♯]?)/, (_, note) =>
+            "/" + this.ukuleleScale[this.transposedId(note, trans)])
+        suffix = suffix.replace(/([/-])([A-H][#b♭♯]?)/g, (_, separator, note) =>
+            separator + this.getTransposedNoteNameFromString(note, trans).replace("b", "♭"))
         if (diagramSuffix === "m" || diagramSuffix === "mi") diagramSuffix = "minor"
         if (diagramSuffix === "maj") diagramSuffix = "maj7"
         if (!diagramSuffix.length) diagramSuffix = "major"

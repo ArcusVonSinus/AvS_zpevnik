@@ -4,9 +4,28 @@ import { Lyrics } from "./lyrics";
 import model from "../../resources/model/model";
 
 jest.mock("../../resources/model/model", () => ({
-  settings: { displayChords: true, transpose: 0, preferedScale: 0 },
+  settings: { displayChords: true, transpose: 0, preferedScale: 4 },
   state: { settings: {} }
 }));
+
+test("Czech source notes keep distinct pitches across display scales", () => {
+  const source = <Lyrics>{"[C C# D E♭ E F F# G A♭ A B H C] [B/H H-B Bb]"}</Lyrics>;
+  const { container, rerender } = render(source);
+  const names = () => Array.from(container.querySelectorAll(".chord"), el => el.textContent).join(" ");
+  expect(names()).toBe("C C# D E♭ E F F# G A♭ A B H C B/H H-B B");
+  try {
+    model.settings.transpose = -1;
+    rerender(<Lyrics>{"[C H B/H H-B G/E]"}</Lyrics>);
+    expect(names()).toBe("H B A/B B-A F#/E♭");
+    model.settings.transpose = 0;
+    model.settings.preferedScale = 1;
+    rerender(<Lyrics>{"[B H G/B]"}</Lyrics>);
+    expect(names()).toBe("B♭ B G/B♭");
+  } finally {
+    model.settings.transpose = 0;
+    model.settings.preferedScale = 4;
+  }
+});
 
 test("a final size suffix scales every chord in the same brackets", () => {
   const { container } = render(<Lyrics>{"[Dm Dm-A7 Dm A7 Dm Dm-A7 Dm-A7 Dm|0.7] [C]"}</Lyrics>);

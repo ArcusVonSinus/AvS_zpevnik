@@ -6,6 +6,7 @@ import "./EditorPage.scss"
 import NumberInput from "../../components/numberInput/NumberInput"
 import { saveSong, needsPassword } from "../../resources/api/song"
 import { useLocation, useNavigate, useParams } from "react-router"
+import { swapHB } from "./convert"
 
 
 export default function EditorPage(){
@@ -84,6 +85,10 @@ function Editor({initial}: {initial: Song}) {
                     />
                 </div>
                 <div className="submit">
+                <button type="button" className="button" title="Prohodit H a B v akordech celé písně"
+                    onClick={() => updateSong("verses", song.verses.map(verse => ({
+                        ...verse, lyrics: swapHB(verse.lyrics)
+                    })))}>H ↔ B</button>
                 <button className="button" onClick={submit}>Uložit</button>
                 </div>
         </div>

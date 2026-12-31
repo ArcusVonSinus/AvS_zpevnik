@@ -1,6 +1,12 @@
 import type { Verse } from "../../resources/model/songHelper";
 
-const chord = /^[A-H][#b]?(?:maj|min|mi|m|dim|aug|sus|add|M|b(?=\d)|[0-9#+°-])*(?:\/[A-H][#b]?)?$/;
+const chord = /^[A-H][#b♭♯]?(?:maj|min|mi|m|dim|aug|sus|add|M|b(?=\d)|[0-9#+°-])*(?:\/[A-H][#b♭♯]?)?$/;
+
+export function swapHB(lyrics: string) {
+    return lyrics.replace(/\[.*?\]/g, group =>
+        group.replace(/([[\s/(,-])([HB])(?=maj|min|mi|m|dim|aug|sus|add|M|[^a-zA-Z#♭♯])/g, (_, separator, note) =>
+            separator + (note === "H" ? "B" : "H")));
+}
 
 function markBold(line: string) {
     return line.replace(/\*\*([^*\n]+)\*\*/g, (original, token) =>

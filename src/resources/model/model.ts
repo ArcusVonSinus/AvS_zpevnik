@@ -25,7 +25,8 @@ class ZpevnikDataModel {
             displayChords: true,
             chords: "guitar",
             transposeCapo: false,
-            preferedScale: 0,
+            preferedScale: 4,
+            scaleVersion: 2,
 
             favorites: [],
             showYTButton: false,
@@ -90,7 +91,12 @@ class ZpevnikDataModel {
     //load settings from local storage
     loadSettings() {
         const settings = JSON.parse(localStorage.getItem("settings") || "false");
-        if (settings) this.setSettings(settings);
+        if (!settings) return;
+        // The previous default was stored even when the user never picked a scale.
+        if (!settings.scaleVersion && settings.preferedScale === 0) {
+            delete settings.preferedScale;
+        }
+        this.setSettings(settings);
     }
 
     constructor() {
