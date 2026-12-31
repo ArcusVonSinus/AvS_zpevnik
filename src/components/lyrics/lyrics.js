@@ -22,7 +22,7 @@ const replacers = [
   },
   {
     reg: /\[(.*?)\]/g,
-    fun: str => model.settings.displayChords?"<chord>" + str.substring(1, str.length - 1) + "</chord>":""
+    fun: str => model.settings.displayChords && str.slice(1, -1).trim() ? "<chord>" + str.slice(1, -1) + "</chord>" : ""
   },
   {
     reg: /[Jj]ít/g,
@@ -35,13 +35,14 @@ export function Lyrics({ children = "", name = "" }) {
   if (typeof name !== "string") name = ""
 
   text = text.replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-  replacers.forEach(r => text = text.replaceAll(r.reg, r.fun))
 
   const rows = text.split("\n")
 
   return <div className="chord-lyrics">
     
     {rows.map((row,key) => {
+      const blank = /^(?:\s|\[\s*\])*$/.test(row)
+      replacers.forEach(r => row = row.replaceAll(r.reg, r.fun))
       const ending = row.match(/(?:<chord>[^<]*<\/chord>\s*)+$/)
       const chordsOnly = ending && !row.slice(0, ending.index).trim()
       const lineType = chordsOnly ? "chords-only" : row.includes("<chord>") ? "has-chords" : ""
@@ -51,9 +52,9 @@ export function Lyrics({ children = "", name = "" }) {
         : row
       return <div key={key} className={`lyrics-line ${lineType}`}>
         {key === 0 && <div className="verse-name">{name}</div>}
-        <Markdown options={{ overrides: { chord: { component: ChordBox } } }}>
+        {blank ? <br /> : <Markdown options={{ overrides: { chord: { component: ChordBox } } }}>
           {content}
-        </Markdown>
+        </Markdown>}
       </div>
     })}
   </div>

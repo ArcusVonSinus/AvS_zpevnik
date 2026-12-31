@@ -24,16 +24,8 @@ function Editor({initial}: {initial: Song}) {
     const updateSong = (name:string, value:any) => setSong(prev => ({...prev, [name]:value}));
 
     const updateVerse = (key: number, name: string, lyrics: string) => {
-        let verses = [...song.verses]
-        if(lyrics.substring(lyrics.length-4) === "\r\n\r\n"){
-            let newName = (verses.slice(0,key+1).map(verse=>parseInt(verse.name)).filter(i=>i).pop()||0)+1+"."
-            verses[key] = {name, lyrics: lyrics.slice(0, -4)}
-            verses.splice(key+1,0,{name:newName, lyrics:""})
-            setTimeout(()=>document.getElementById("verse-"+(key+1))?.focus(), 50)
-        }
-        else{
-            verses[key] = {name: name, lyrics: lyrics}
-        }
+        const verses = [...song.verses]
+        verses[key] = {name, lyrics}
         updateSong("verses", verses)
     }
 

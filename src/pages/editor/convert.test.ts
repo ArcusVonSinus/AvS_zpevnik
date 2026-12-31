@@ -1,5 +1,11 @@
 import { convertSong, swapHB } from "./convert";
 
+test("normalizes repeat signs before aligning chords and preserves URLs", () => {
+    expect(convertSong("   C\n/: text :/\n/:další:/ |: konec :|\nhttps://example.org")).toEqual([
+        {name:"1.", lyrics:"|: [C]text :|\r\n|:další:| |: konec :|\r\nhttps://example.org"}
+    ]);
+});
+
 test("swaps H and B twice without losing lyrics, accidentals or sizing", () => {
     const source = "B H [Hm B7-H G/B|0.7]\r\n[B/H] [Bb B♭ H#] [Bridge]";
     expect(swapHB(source)).toBe("B H [Bm H7-B G/H|0.7]\r\n[H/B] [Bb B♭ H#] [Bridge]");

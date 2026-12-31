@@ -8,6 +8,12 @@ jest.mock("../../resources/model/model", () => ({
   state: { settings: {} }
 }));
 
+test("blank lines and legacy empty brackets each reserve a line", () => {
+  const { container } = render(<Lyrics>{"Text\r\n\r\n  \n[]\nDalší"}</Lyrics>);
+  expect(container.querySelectorAll(".lyrics-line > br")).toHaveLength(3);
+  expect(container.querySelector(".chord-box")).toBeNull();
+});
+
 test("Czech source notes keep distinct pitches across display scales", () => {
   const source = <Lyrics>{"[C C# D E♭ E F F# G A♭ A B H C] [B/H H-B Bb]"}</Lyrics>;
   const { container, rerender } = render(source);

@@ -56,7 +56,8 @@ function overlay(tokens: RegExpMatchArray[], words: string, offset: number) {
 }
 
 export function convertSong(source: string): Verse[] {
-    let text = source.replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ").trimEnd();
+    let text = source.replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ")
+        .replace(/\/:/g, "|:").replace(/:\/(?!\/)/g, ":|").trimEnd();
     if (!text.includes("\n") && (text.match(/\*\*[^*\s]+\*\*/g)?.length || 0) >= 4)
         text = restoreLines(text);
 
